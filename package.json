@@ -1,0 +1,9 @@
+{
+  "name": "horizon-travel-reel",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.6"
+  },
+  "license": "MIT"
+}

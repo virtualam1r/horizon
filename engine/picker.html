@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Horizon · Photo review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1428;color:#f7f9ff;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+main,.bar,.hint{max-width:1240px;margin:auto;padding:0 4%}header{background:#0d1428fa;position:sticky;top:0;z-index:3;border-bottom:1px solid #2b3855}
+.bar,.intro{display:flex;align-items:center;gap:12px}.bar{padding-block:14px}.intro{justify-content:space-between;flex-wrap:wrap;margin:30px 0 20px}
+strong{margin-right:auto;letter-spacing:2px;font-size:14px}#count{font-variant-numeric:tabular-nums;color:#d3dbef}
+button,select{background:#202c46;color:inherit;border:1px solid #42516d;border-radius:9px;font:inherit;cursor:pointer;padding:10px 15px}
+button:hover:not(:disabled),button[aria-pressed=true]:not(.toggle){border-color:#deff60}button:focus-visible,select:focus-visible{outline:3px solid #a0cffc;outline-offset:3px}
+#save{font-weight:650;background:#e5ff54;color:#101629;border:0}button:disabled{opacity:.45;cursor:default}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;margin:0 0 7px}p{line-height:1.45;color:#c2cbe0;max-width:730px;margin:0}
+.hint{font-weight:500;display:flex;align-items:baseline;gap:6px;font-size:15px;padding-bottom:12px;color:#e5ff54;overflow-wrap:anywhere}
+.warn,.hint.warn{color:#ffd095}#jump{color:inherit;background:transparent;padding:0 3px;border:none;text-decoration:underline;text-underline-offset:3px;flex-shrink:0}
+#note{font-size:14px;margin-top:4px;color:#adc0dc}#nav{display:flex;flex-wrap:wrap;gap:8px}
+#nav button{font-size:14px;border-radius:20px;background:#18233b;padding:8px 13px}#nav button.ok{color:#ddfc8d}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(186px,100%),1fr));gap:14px}
+article{border-radius:14px;position:relative;background:#162039;padding:4px;border:2px solid #273551;min-width:0}
+article:not(.off){border-color:#dbf65f;background:#232f40}article.off:hover{border-color:#7789a7}
+img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;display:block;background:#11192e}
+.toggle{display:block;width:100%;padding:0;border:0;background:transparent;position:relative}
+.toggle:disabled{opacity:.76}.sign,.num{position:absolute;display:grid;place-items:center;font-weight:650;color:white;background:#071326de}
+.sign{right:8px;top:8px;color:#0b1427;background:#e5ff54;line-height:1;width:34px;height:34px;border-radius:50%;font-size:24px;box-shadow:0 2px 6px #0004}
+.off .sign{background:#fff}.num{font-size:12px;left:7px;bottom:7px;border-radius:6px;padding:4px 7px}
+small{display:block;margin:7px 4px;font-size:13px}select{display:block;width:100%;padding:8px 4px;font-size:14px;margin-top:6px}
+h2{letter-spacing:-.02em;font-size:23px;margin:26px 0 13px;scroll-margin-top:135px}h2 span{font-weight:400;color:#a7b6d4;font-size:15px;margin-left:12px}
+.sort{margin:6px 0 0;display:flex;gap:4px}.sort button{flex:1;padding:5px;font-size:17px}main{padding-bottom:80px}
+@media(max-width:650px){.bar{padding-block:10px;gap:6px;flex-wrap:wrap}strong{font-size:12px;width:100%}button{padding:9px;font-size:14px}
+#count{font-size:14px;margin-right:auto}.hint{font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+h2{font-size:20px;scroll-margin-top:175px}h2 span{font-size:14px}small{font-size:12px}.toggle .sign{width:30px;height:30px}
+.intro{margin-top:20px;gap:10px}#nav{flex-wrap:nowrap;overflow-x:auto;padding:4px 0}#nav button{white-space:nowrap}#note{font-size:13px}}
+</style></head>
+<body><header>
+<div class="bar"><strong id="brand">HORIZON</strong><span id="count"></span><button id="undo">Undo</button><button id="save">Save picks</button></div>
+<div class="hint"><span id="status" role="status"></span><button id="jump" hidden>Go to stop</button></div>
+</header>
+<main><div class="intro"><div><h1>Review your photos</h1>
+<p id="help">Your picks are included. Click a photo to remove it or add it back.</p>
+<p id="note">Click “Save picks” to download a file for your agent.</p></div>
+<button id="edit" aria-pressed="false">Edit stops &amp; order</button></div>
+<nav id="nav" aria-label="Jump to a stop"></nav><div id="list"></div></main>
+<script type="application/json" id="data">__HORIZON_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent)
+const cap=data.discovery?6:8
+const cities=data.stops.map(label=>label.split(' · ')[1] || label)
+const names=cities.map((city,i)=>cities.indexOf(city)===cities.lastIndexOf(city)?city:data.stops[i])
+const byId=id=>document.getElementById(id), historyStack=[]
+let rows=data.photos.map(({id,stop})=>({id,stop,keep:!data.discovery}))
+const initial=Object.fromEntries(data.photos.map(item=>[item.id,item]))
+let editing=false,saved=''
+const instruction=data.discovery?'Click a photo to pick it. Choose 1–6 per stop and at least 5 total.':byId('help').textContent
+if(data.discovery)document.querySelector('h1').textContent='Pick your highlights'
+function jump(i){byId('stop-'+i).scrollIntoView({block:'start'})}
+byId('edit').onclick=()=>{
+ editing=!editing
+ byId('edit').setAttribute('aria-pressed',String(editing))
+ byId('edit').textContent=editing?'Done editing':'Edit stops & order'
+ draw()
+}
+byId('brand').textContent='HORIZON   /   '+data.year
+const el=(tag,text,cls)=>{const node=document.createElement(tag);node.textContent=text||'';if(cls)node.className=cls;return node}
+const groups=()=>data.stops.map((s,i)=>rows.filter(r=>r.keep&&r.stop===i+1))
+// Only review-specific numbers and ordering are stored. Local files may lack storage.
+const storageKey='horizon-review-'+data.review
+function persist(){
+ saved='';byId('note').textContent='Click “Save picks” to download a file for your agent.'
+ try{localStorage.setItem(storageKey,JSON.stringify(rows))}
+ catch{byId('note').textContent='Browser storage is unavailable. Save picks before you refresh or close this page.'}
+}
+try{
+ const prior=JSON.parse(localStorage.getItem(storageKey))
+ if(Array.isArray(prior)&&prior.length===rows.length&&new Set(prior.map(r=>r.id)).size===rows.length&&
+   prior.every(r=>typeof r.id==='string'&&Object.hasOwn(initial,r.id)&&typeof r.keep==='boolean'&&
+     (r.stop===null||(Number.isInteger(r.stop)&&r.stop>0&&r.stop<=data.stops.length)))){
+   rows=prior;byId('note').textContent='Restored your choices. Click “Save picks” when you’re done.'
+ }
+}catch{}
+function update(change){
+ historyStack.push(JSON.stringify(rows));change();persist();draw()
+}
+function draw(){
+ const kept=rows.filter(r=>r.keep), pending=kept.filter(r=>!r.stop)
+ const sets=groups(), counts=sets.map(g=>g.length)
+ const limit=counts.findIndex(n=>n<1||n>cap)
+ const more=5-kept.length
+ let target=null, issue=''
+ if(pending.length){
+  issue=pending.length===1?'Choose a stop for one photo or remove it.':'Choose stops for '+pending.length+' photos or remove them.'
+  target=0
+ }else if(kept.length>=70&&counts.includes(0)){
+  issue='Remove a pick to make room for '+names[counts.indexOf(0)]+'.'
+ }else if(limit>=0){
+  const excess=counts[limit]-cap
+  issue=excess>0?'Remove '+excess+' from '+names[limit]+'.':'Pick at least one photo for '+names[limit]+'.'
+  target=limit+1
+ }else if(kept.length>70)issue='Remove '+(kept.length-70)+' to reach the 70-photo limit.'
+ else if(more>0)issue='Pick '+more+' more photo'+(more===1?'':'s')+' to reach five.'
+ else if(16+5*sets.length+3*counts.reduce((s,n)=>s+Math.ceil(n/3),0)>236)issue='Too many stops or photos for one video. Ask your agent to split the year.'
+ const ready=kept.some(r=>r.stop===initial[r.id].stop&&initial[r.id].reason==='date only')?'Check the photos marked “Confirm stop” before saving.':'Ready to save.'
+ byId('help').textContent=editing?'Use the menus to move photos between stops. Arrows reorder your picks.':instruction
+ byId('count').textContent=kept.length+' of '+rows.length+' selected'
+ byId('status').textContent=saved||issue||ready
+ byId('status').parentElement.className='hint'+(issue?' warn':'')
+ byId('jump').hidden=target===null
+ byId('jump').onclick=()=>jump(target)
+ byId('save').disabled=!!issue;byId('undo').disabled=!historyStack.length
+ const nav=byId('nav'),offset=nav.scrollLeft;nav.replaceChildren()
+ const list=byId('list');list.replaceChildren()
+ for(let i=0;i<=sets.length;i++){
+  const group=rows.filter(r=>(r.stop||0)===i)
+  if(!i&&!group.length)continue
+  const count=group.filter(r=>r.keep).length
+  const label=i?data.stops[i-1]:'Choose a stop'
+  const heading=el('h2',label)
+  heading.id='stop-'+i
+  const link=el('button',(i?names[i-1]:label)+'  ·  '+count+(i?'/'+cap:''),i&&count>0&&count<=cap?'ok':'')
+  link.onclick=()=>jump(i)
+  nav.append(link)
+  heading.append(el('span',i?count+' / '+cap:count+' left'))
+  const grid=el('div',null,'grid');list.append(heading,grid)
+  if(!group.length)grid.append(el('p','Open “Edit stops & order” to move a photo here.'))
+  for(const row of group){
+   const item=initial[row.id], card=el('article',null,row.keep?'':'off'),pic=el('img')
+   pic.loading="lazy";pic.src=item.thumb;pic.alt='Photo '+row.id
+   const choose=el('button',null,'toggle')
+   choose.append(pic,el('span','#'+row.id,'num'),el('span',row.keep?'−':'+','sign'))
+   choose.setAttribute('aria-pressed',String(row.keep))
+   choose.setAttribute('aria-label',(row.keep?'Remove photo ':'Add photo ')+row.id)
+   if(!row.keep&&(kept.length>=70||i&&count>=cap)){
+    choose.disabled=true;choose.title='Remove another pick first'
+   }
+   choose.onclick=()=>{
+    update(()=>row.keep=!row.keep)
+    const fresh=byId('photo-'+row.id)
+    if(fresh&&!fresh.disabled)fresh.focus({preventScroll:true})
+   }
+   choose.id='photo-'+row.id
+   card.append(choose)
+   const unsure=!i||row.stop===item.stop&&item.reason==='date only'
+   if(unsure)card.append(el('small',i?'Confirm stop · date only':'Choose a stop','warn'))
+   if(editing||unsure){
+   const select=el('select');select.setAttribute('aria-label','Stop for '+row.id)
+   ;['Choose stop',...data.stops].forEach((name,j)=>select.add(new Option(name,String(j))))
+   for(const option of select.options){
+    const idx=Number(option.value)
+    if(idx!==i && idx && counts[idx-1]>=cap)option.disabled=true
+   }
+   select.value=String(i)
+   select.onchange=()=>update(()=>{row.stop=Number(select.value)||null;if(!data.discovery)row.keep=true})
+   card.append(select)
+   }
+   if(editing&&i&&row.keep){
+    const sort=el('div',null,'sort')
+    for(const d of [-1,1]){
+     const b=el('button',d<0?'←':'→'),other=sets[i-1][sets[i-1].indexOf(row)+d]
+     b.setAttribute('aria-label',(d<0?'Earlier ':'Later ')+row.id);b.disabled=!other
+     b.onclick=()=>update(()=>{const a=rows.indexOf(row),z=rows.indexOf(other);[rows[a],rows[z]]=[rows[z],rows[a]]})
+     sort.append(b)
+    }
+    card.append(sort)
+   }
+   grid.append(card)
+  }
+ }
+ nav.scrollLeft=offset
+}
+byId('undo').onclick=()=>{rows=JSON.parse(historyStack.pop());persist();draw()}
+byId('save').onclick=()=>{
+ const choices={review:data.review,groups:groups().map(g=>g.map(r=>r.id)),excluded:rows.filter(r=>!r.keep).map(r=>r.id)}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(choices)],{type:'application/json'}))
+ const link=el('a');link.href=url;link.download='Horizon-picks-'+data.review.slice(0,8)+'.json';link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+ saved='Next, give '+link.download+' to your agent.'
+ byId('status').textContent=saved
+ byId('note').textContent='The download contains only photo numbers, order and a review ID.'
+}
+draw()
+</script></body></html>

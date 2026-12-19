@@ -1,0 +1,9 @@
+# Credits
+
+Horizon core code and documentation are distributed under the [MIT License](LICENSE). The following materials have their own terms.
+
+- **Globe imagery** — [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Reto Stöckli. The renderer uses a processed July [Blue Marble Next Generation texture](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). The animated README example shows that globe with a fictional itinerary.
+- **Dependencies** — [Sharp](https://github.com/lovell/sharp) and [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) are installed via npm. The operator supplies FFmpeg, Apple development tools and system fonts separately.
+- **Photo references** — The three reduced frames in `docs/reference/single.jpg`, `pair.jpg` and `triple.jpg` are included with permission as documentation examples. Their photographs remain the photographer’s property and are excluded from the MIT license. These photographs and shots, including excerpts and edits, may not be used in other travelers’ videos. The other three frames illustrate the fictional demo.
+- **Traveler media** — No source photos, original video or music are bundled. Bring media you have permission to use and check sharing rights before publishing a reel.
+- **Offline place names** — [GeoNames](https://www.geonames.org/export/), Creative Commons Attribution (CC BY). The compact index in `engine/places.json.gz` adapts the [cities15000](https://download.geonames.org/export/dump/cities15000.zip) and [country information](https://download.geonames.org/export/dump/countryInfo.txt) datasets. It filters historical, abandoned and neighborhood records, drops unused columns, rounds city centers and compresses the result. Coverage and suggested labels are approximate. Retain the GeoNames attribution when redistributing the data.

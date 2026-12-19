@@ -1,0 +1,13 @@
+{
+  "year": 2027, "seconds": "auto",
+  "home": {"city":"Boston","region":"Massachusetts","latitude":42.3601,"longitude":-71.0589},
+  "trips": [
+    {"days":8,"stops":[
+      {"city":"Lisbon","region":"Portugal","country":"Portugal","continent":"Europe","latitude":38.7223,"longitude":-9.1393,"month":3,"photos":["Lisbon/1.jpg","Lisbon/2.jpg","Lisbon/3.jpg"]},
+      {"city":"Porto","region":"Portugal","country":"Portugal","continent":"Europe","latitude":41.1579,"longitude":-8.6291,"month":3,"photos":["Porto/1.jpg","Porto/2.jpg","Porto/3.jpg"]}
+    ]},
+    {"days":4,"stops":[
+      {"city":"Vancouver","region":"BC, Canada","country":"Canada","continent":"North America","latitude":49.2827,"longitude":-123.1207,"month":8,"photos":["Vancouver/1.jpg","Vancouver/2.jpg","Vancouver/3.jpg"]}
+    ]}
+  ]
+}
