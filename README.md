@@ -4,7 +4,7 @@
 
 Turn a year of photos into a **15–59 second vertical video** with an animated globe, flight paths and a running mileage counter.
 
-**Runs on a Mac** with an AI agent that can use local files and a terminal. You can choose photos on your iPhone and sync the album to your Mac.
+**On a Mac, use Claude Code, Codex or Cursor** with access to local files and a terminal. You can choose photos on your iPhone and sync the album to your Mac.
 
 ## What you’ll need
 
@@ -21,10 +21,11 @@ Start with **at least 2 destinations away from home and 5 photos total**. Two ci
 
 ```text
 Help me make my travel year in review with https://github.com/virtualam1r/horizon
-Set it up on my Mac and follow AGENTS.md. Ask for my year, home city and photo
-source. Let me choose between sharing my trip list and finding trips from photos.
-Show me the timeline and photo choices before making the video.
+If Horizon isn’t open, clone it into a new folder on my Mac.
+Read AGENTS.md and walk me through it. Ask before accessing my photos.
 ```
+
+**Already in the Horizon folder?** Just ask “Now what?”
 
 **Want to try it first?** Add “Run the 15-second demo first and leave my photos alone.” It uses generated illustrations and a test beat.
 

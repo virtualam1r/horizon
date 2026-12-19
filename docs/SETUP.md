@@ -2,6 +2,12 @@
 
 Use a local clone of [Horizon](https://github.com/virtualam1r/horizon) or choose **Code → Download ZIP** on GitHub and unzip it. Run these commands from the folder containing `setup.sh`. If a traveler asks for help, run them on the traveler’s behalf and explain only what needs their attention.
 
+## Start in any of the three agents
+
+Paste the [starter prompt](../README.md#paste-this-into-your-agent) in a local Mac session. If you already downloaded Horizon, open the folder containing `setup.sh` in your agent. Start a new chat there and ask “Now what?” If the agent misses the project instructions, say “Read the root AGENTS.md and guide me through my travel video.”
+
+All three use [AGENTS.md](../AGENTS.md). [Claude Code](https://code.claude.com/docs/en/memory) has a [CLAUDE.md import](../CLAUDE.md), [Codex](https://developers.openai.com/codex/guides/agents-md/) reads the root guide directly and [Cursor](https://cursor.com/docs/context/rules) has an [always-on rule](../.cursor/rules/horizon.mdc) pointing to it. Keep workflow changes in the shared guide.
+
 ## System requirements
 
 You can choose photos on an iPhone or another device. The importer uses macOS image tools and the globe renderer uses Apple Dispatch. An iPhone alone cannot render the reel. The length recommendation works separately with Python 3.9+.

@@ -1,6 +1,6 @@
 # Guide someone through a Horizon travel year in review
 
-Use this guide for reel requests, including “now what?” If the person wants to work on the software, address their engineering request directly.
+Claude Code, Codex and Cursor share this guide. For a reel request, “now what?” or just the Horizon link without another task, start with [the opening question](#start-the-conversation). A link alone gives no permission to access photos. If the person wants to work on the software, address their engineering request directly.
 
 ## The goal
 
